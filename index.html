@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10091e">
+<title>SLAY RUN</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10091e;color:#fff;font-family:Arial,sans-serif;touch-action:manipulation}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 10%,#48206b,#10091e 65%)}
+#app{width:min(100vw,900px);height:100dvh;max-height:720px;padding:14px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;font-weight:900;letter-spacing:1px}
+.pill{background:#ffffff18;border:1px solid #ffffff25;border-radius:20px;padding:7px 11px;font-size:13px}
+#scene{position:relative;flex:1;min-height:280px;border:2px solid #a76bff;border-radius:20px;overflow:hidden;background:linear-gradient(#1b1234 0%,#38205a 58%,#171020 59%,#0d0a14 100%);box-shadow:0 0 28px #8c35ff55}
+#scene:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,#fff5 0 1px,transparent 2px),radial-gradient(circle at 75% 13%,#fff7 0 1px,transparent 2px),radial-gradient(circle at 55% 35%,#fff5 0 1px,transparent 2px);background-size:120px 100px}
+#location{position:absolute;top:14px;left:0;right:0;text-align:center;font-weight:900;text-shadow:0 2px 8px #000;font-size:clamp(16px,4vw,24px)}
+#score{position:absolute;right:14px;top:48px;font-weight:bold}
+#ground{position:absolute;left:0;right:0;bottom:19%;height:5px;background:#d9b7ff;box-shadow:0 0 12px #c58aff}
+#runner{position:absolute;left:12%;bottom:calc(19% + 5px);width:48px;height:66px;display:flex;align-items:center;justify-content:center;font-size:43px;filter:drop-shadow(0 0 8px #dcaaff);z-index:3;transform:translateY(0)}
+#runner.jump{animation:none}
+.obstacle{position:absolute;bottom:calc(19% + 5px);width:30px;height:43px;background:linear-gradient(135deg,#d9ffff,#8a43ff 60%,#32115b);clip-path:polygon(50% 0,68% 32%,100% 100%,0 100%,32% 32%);filter:drop-shadow(0 0 8px #b76bff);z-index:2}
+#hint{position:absolute;bottom:5%;left:0;right:0;text-align:center;color:#e8d8ff;font-size:13px}
+#panel{background:#ffffff12;border:1px solid #ffffff25;border-radius:18px;padding:14px;text-align:center}
+h1{font-size:clamp(26px,7vw,42px);margin:4px 0 8px}p{margin:7px 0;color:#e4d8f3;line-height:1.35}
+button{border:0;border-radius:14px;padding:13px 17px;font-size:15px;font-weight:900;color:#fff;background:linear-gradient(135deg,#a34cff,#6423b4);box-shadow:0 5px 16px #0005;cursor:pointer}
+button:active{transform:scale(.97)}.choices{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#tap{width:100%;background:linear-gradient(135deg,#f0c4ff,#9d42ff);color:#210b35;font-size:18px}
+.hidden{display:none!important}.small{font-size:12px;color:#cbb6df}
+#share{background:#fff;color:#31104d}
+</style>
+</head>
+<body>
+<div id="app">
+<header><div>💜 CONTROL <span class="small">/ SLAY RUN</span></div><div class="pill" id="lives">❤️❤️❤️</div></header>
+<div id="scene">
+ <div id="location">СТАДИОН «КРАСНОДАР»</div><div id="score">0 м</div>
+ <div id="runner">👑</div><div id="ground"></div><div id="hint">Нажимай на экран, чтобы прыгать</div>
+</div>
+<div id="panel">
+ <div id="choose">
+  <h1>SLAY RUN</h1><p>Выбери персонажа и доберись до сцены SLAY AWARDS!</p>
+  <div class="choices"><button id="king">👑 SLAY KING</button><button id="queen">💎 SLAY QUEEN</button></div>
+ </div>
+ <div id="intro" class="hidden"><h1>Готов?</h1><p>Прыгай через колючие кристаллы. Доберись до финиша!</p><button id="start">НАЧАТЬ ЗАБЕГ</button></div>
+ <div id="over" class="hidden"><h1>Забег окончен</h1><p id="overText">Попробуй ещё раз!</p><button id="retry">ИГРАТЬ СНОВА</button></div>
+ <div id="win" class="hidden"><h1>🏆 ИГРОК ГОДА</h1><p>SLAY AWARDS</p><p id="winnerName"></p><button id="share">ПОДЕЛИТЬСЯ СТАТУЭТКОЙ</button> <button id="again">ЕЩЁ РАЗ</button></div>
+ <button id="tap" class="hidden">⬆ ПРЫГНУТЬ</button>
+ <div class="small">Касайся игрового поля или кнопки, чтобы прыгнуть.</div>
+</div>
+</div>
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand(); if(tg.setHeaderColor)tg.setHeaderColor("#10091e");}
+const $=id=>document.getElementById(id);
+const stages=["СТАДИОН «КРАСНОДАР»","КРАСНАЯ ДОРОЖКА SLAY","КОРИДОР ДО СЦЕНЫ","ФИНИШ У СЦЕНЫ"];
+let character="SLAY KING",running=false,ended=false,won=false,score=0,lives=3,playerY=0,vy=0,obstacles=[],last=0,spawn=0,speed=5,stage=0,raf=0;
+function show(which){["choose","intro","over","win","tap"].forEach(x=>$(x).classList.toggle("hidden",x!==which));}
+function reset(){running=false;ended=false;won=false;score=0;lives=3;playerY=0;vy=0;obstacles=[];spawn=0;stage=0;speed=5;$("runner").textContent=character==="SLAY KING"?"🤴":"👸";$("runner").style.bottom="calc(19% + 5px)";$("location").textContent=stages[0];$("score").textContent="0 м";$("lives").textContent="❤️❤️❤️";$("hint").textContent="Нажимай на экран, чтобы прыгать";}
+function choose(c){character=c;reset();show("intro");}
+$("king").onclick=()=>choose("SLAY KING");$("queen").onclick=()=>choose("SLAY QUEEN");
+$("start").onclick=begin;$("retry").onclick=()=>{reset();begin();};$("again").onclick=()=>{reset();show("choose");};
+function begin(){reset();show("tap");running=true;last=performance.now();raf=requestAnimationFrame(loop);}
+function jump(){if(!running||playerY>1)return;vy=14;}
+$("scene").addEventListener("pointerdown",e=>{if(running)jump()});$("tap").onclick=jump;
+function loop(t){if(!running)return;let dt=Math.min((t-last)/16.67,2);last=t;score+=dt*0.55;speed=5+Math.min(score/180,4);let nextStage=Math.min(3,Math.floor(score/180));if(nextStage!==stage){stage=nextStage;$("location").textContent=stages[stage];}
+vy-=0.8*dt;playerY=Math.max(0,playerY+vy*dt);if(playerY===0)vy=0;
+$("runner").style.transform=`translateY(${-playerY*5}px)`;
+spawn-=dt;if(spawn<=0){let el=document.createElement("div");el.className="obstacle";$("scene").appendChild(el);obstacles.push({el,x:$("scene").clientWidth+20});spawn=65+Math.random()*40;}
+for(let i=obstacles.length-1;i>=0;i--){let o=obstacles[i];o.x-=speed*dt;o.el.style.left=o.x+"px";if(o.x<100&&o.x>55&&playerY<9){o.el.remove();obstacles.splice(i,1);lives--; $("lives").textContent="❤️".repeat(lives)+"🖤".repeat(3-lives);if(lives<=0){finish(false);return;}}else if(o.x< -40){o.el.remove();obstacles.splice(i,1);}}
+$("score").textContent=Math.floor(score)+" м";
+if(score>=720){finish(true);return;}raf=requestAnimationFrame(loop);}
+function finish(success){running=false;ended=true;won=success;if(success){show("win");$("winnerName").textContent=character+" • "+(tg?.initDataUnsafe?.user?.first_name||"Игрок");$("hint").textContent="Ты добрался до сцены!";}else{show("over");$("overText").textContent="Кристаллы оказались быстрее. Пройди трассу ещё раз!";}}
+$("share").onclick=()=>{let name=tg?.initDataUnsafe?.user?.first_name||"Игрок";let text=encodeURIComponent("🏆 SLAY AWARDS — ИГРОК ГОДА\n"+name+" прошёл SLAY RUN за "+character+"!");let url="https://t.me/share/url?url="+encodeURIComponent("https://t.me/")+"&text="+text;if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,"_blank");};
+reset();
+</script>
+</body></html>
