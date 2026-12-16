@@ -3,111 +3,125 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#160d24">
+<meta name="theme-color" content="#10071e">
 <title>CONTROL / SLAY RUN</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#10091a;color:#fff;font-family:Arial,sans-serif;display:flex;justify-content:center;min-height:100vh}
-#app{width:min(100%,760px);padding:16px 14px 22px}
-header{display:flex;justify-content:space-between;align-items:center;margin:8px 2px 14px;font-weight:800;letter-spacing:1px}
-.pill{background:#ffffff18;border:1px solid #ffffff30;border-radius:30px;padding:10px 14px}
-.panel{border:2px solid #b66cff;border-radius:26px;overflow:hidden;background:#1a1027;box-shadow:0 0 24px #a33cff40}
-.top{padding:14px 16px 8px;text-align:center;min-height:82px}
-#stageName{font-size:21px;font-weight:900;text-transform:uppercase}
-#stageDesc{font-size:13px;color:#dfc9f5;margin-top:6px;line-height:1.35}
-#stats{display:flex;justify-content:space-between;padding:0 18px 10px;font-weight:800}
-canvas{display:block;width:100%;height:auto;touch-action:manipulation;background:#1c102a}
-#hint{text-align:center;padding:12px 10px 18px;color:#e3d5f3;min-height:48px}
-.controls{margin-top:14px;padding:14px;background:#ffffff0d;border:1px solid #ffffff26;border-radius:24px}
-button{border:0;border-radius:18px;padding:17px 18px;font-size:19px;font-weight:900;background:linear-gradient(100deg,#e6a4ff,#973dff);color:#210d36;width:100%;cursor:pointer}
-.small{font-size:13px;color:#d4c3e6;text-align:center;margin-top:9px;line-height:1.4}
-#overlay{position:fixed;inset:0;background:#090510eF;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
-.modal{width:min(100%,440px);background:#211331;border:2px solid #bd75ff;border-radius:24px;padding:24px;text-align:center;box-shadow:0 0 35px #a33cff55}
+:root{--violet:#b95cff;--pink:#ff73c8;--ink:#160b24}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0d0615;color:#fff;font-family:Arial,sans-serif}
+body{display:flex;justify-content:center;overscroll-behavior:none}
+#app{width:min(100%,780px);padding:12px 12px 24px}
+header{display:flex;justify-content:space-between;align-items:center;margin:5px 3px 12px;font-weight:900;letter-spacing:1px}
+.brand{font-size:18px}.brand span{color:#d8a4ff}
+.pill{background:#ffffff16;border:1px solid #ffffff35;border-radius:30px;padding:9px 13px;white-space:nowrap}
+.panel{border:2px solid #b66cff;border-radius:24px;overflow:hidden;background:#1a1027;box-shadow:0 0 24px #a33cff40}
+.top{padding:13px 15px 7px;text-align:center;background:linear-gradient(180deg,#29133f,#1a1027)}
+#stageName{font-size:clamp(17px,4vw,23px);font-weight:900;text-transform:uppercase}
+#stageDesc{font-size:13px;color:#e3d1f6;margin-top:6px;line-height:1.35}
+.stats{display:flex;justify-content:space-between;gap:8px;padding:7px 16px 10px;font-weight:900}
+#progress{height:7px;background:#ffffff25;margin:0 16px 10px;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#f4aaff,#8737ff);transition:width .12s}
+#game{display:block;width:100%;height:auto;aspect-ratio:720/420;touch-action: none;background:#1c102a}
+#hint{text-align:center;padding:11px 12px 15px;color:#e6d9f3;min-height:48px;line-height:1.35}
+.controls{margin-top:12px;padding:13px;background:#ffffff0d;border:1px solid #ffffff26;border-radius:22px}
+button{border:0;border-radius:17px;padding:16px 18px;font-size:19px;font-weight:900;background:linear-gradient(100deg,#e6a4ff,#973dff);color:#210d36;width:100%;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.985)}
+.small{font-size:12px;color:#d4c3e6;text-align:center;margin-top:8px;line-height:1.4}
+#overlay{position:fixed;inset:0;background:#090510ed;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal{width:min(100%,440px);max-height:92vh;overflow:auto;background:#211331;border:2px solid #bd75ff;border-radius:24px;padding:22px;text-align:center;box-shadow:0 0 35px #a33cff55}
 .modal h1{font-size:26px;margin:0 0 10px}.modal p{color:#e2d4ef;line-height:1.45}
 #nickname{width:100%;padding:13px 14px;border-radius:13px;border:1px solid #c58cff;background:#120b1d;color:white;font-size:17px;margin:8px 0 4px;outline:none}
-.ceremony{height:190px;position:relative;margin:10px 0 14px;border-radius:18px;background:radial-gradient(circle at 50% 30%,#65318b,#21102f 70%);overflow:hidden}
-.host{position:absolute;left:13%;bottom:22px;width:78px;height:120px;animation:hostEnter 1s ease-out both}
+.choice{display:flex;gap:10px;margin:16px 0}.choice button{font-size:15px;padding:14px 7px}
+.secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff38;margin-top:9px}
+.hidden{display:none!important}
+#pause{position:fixed;right:14px;top:14px;z-index:4;width:43px;height:43px;padding:0;border-radius:50%;font-size:17px;background:#241433;border:1px solid #c68cff;color:white}
+.ceremony{height:210px;position:relative;margin:12px 0;border-radius:18px;background:radial-gradient(circle at 50% 30%,#65318b,#21102f 70%);overflow:hidden;border:1px solid #b66cff}
+.ceremony:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(110deg,transparent 0 50px,#ffffff0b 52px 55px)}
+.host{position:absolute;left:12%;bottom:22px;width:78px;height:120px;animation:hostEnter 1s ease-out both}
 .host .head{position:absolute;left:21px;top:0;width:38px;height:42px;border-radius:48%;background:#e8b99a;border:3px solid #28152d}
 .host .hair{position:absolute;left:17px;top:-5px;width:46px;height:20px;border-radius:50% 50% 20% 20%;background:#25202b}
 .host .body{position:absolute;left:10px;top:42px;width:60px;height:72px;border-radius:17px 17px 8px 8px;background:#17131f;border:3px solid #b77aff}
-.host .shirt{position:absolute;left:25px;top:53px;color:#e8caff;font-size:11px;font-weight:bold}
+.host .shirt{position:absolute;left:21px;top:55px;color:#e8caff;font-size:12px;font-weight:bold}
 .host:after{content:"БУСТЕР";position:absolute;left:4px;bottom:-17px;color:#f0d7ff;font-size:10px;font-weight:bold;letter-spacing:1px}
-.trophy{position:absolute;left:calc(50% - 19px);bottom:55px;font-size:54px;filter:drop-shadow(0 0 13px #ffd86a);animation:gift 2.8s 1s ease-in-out both;transform-origin:center}
-.playerGift{position:absolute;right:13%;bottom:22px;font-size:56px;animation:playerArrive 1.2s .5s ease-out both}
-.awardLabel{position:absolute;top:12px;left:5px;right:5px;text-align:center;color:#ffe7a4;font-weight:900;font-size:14px;text-shadow:0 0 9px #ffcf5a}
+.trophy{position:absolute;left:calc(50% - 26px);bottom:58px;font-size:62px;filter:drop-shadow(0 0 13px #ffd86a);animation:gift 2.8s 1s ease-in-out both;transform-origin:center}
+.playerGift{position:absolute;right:12%;bottom:22px;font-size:56px;animation:playerArrive 1.2s .5s ease-out both}
+.awardLabel{position:absolute;top:13px;left:5px;right:5px;text-align:center;color:#ffe7a4;font-weight:900;font-size:14px;text-shadow:0 0 9px #ffcf5a}
 @keyframes hostEnter{from{transform:translateX(-120px);opacity:0}to{transform:translateX(0);opacity:1}}
 @keyframes playerArrive{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
-@keyframes gift{0%,30%{transform:translateX(-50px) scale(.7);opacity:0}55%{transform:translateX(0) scale(1.2);opacity:1}75%,100%{transform:translateX(55px) scale(1);opacity:1}}
-.choice{display:flex;gap:10px;margin:18px 0}.choice button{font-size:16px;padding:14px 8px}
-.secondary{background:#ffffff18;color:#fff;border:1px solid #ffffff38}
-.hidden{display:none!important}
-#progress{height:7px;background:#ffffff20;border-radius:10px;margin:0 18px 12px;overflow:hidden}
-#bar{height:100%;width:0;background:linear-gradient(90deg,#f4aaff,#8b39ff)}
+@keyframes gift{0%,30%{transform:translateX(-55px) scale(.7);opacity:0}55%{transform:translateX(0) scale(1.2);opacity:1}75%,100%{transform:translateX(55px) scale(1);opacity:1}}
+#resultNick{color:#ffe49b;font-weight:900}
 </style>
 </head>
 <body>
+<button id="pause" aria-label="Пауза">Ⅱ</button>
 <div id="app">
-<header><div>💜 CONTROL <span style="color:#caa7e9">/ SLAY RUN</span></div><div class="pill" id="hearts">❤️❤️❤️</div></header>
+<header><div class="brand">💜 CONTROL <span>/ SLAY RUN</span></div><div class="pill" id="hearts">❤️❤️❤️</div></header>
 <div class="panel">
- <div class="top"><div id="stageName">ПОДГОТОВКА К ЗАБЕГУ</div><div id="stageDesc">Пройди весь путь до сцены SLAY AWARDS.</div></div>
- <div id="stats"><span id="distance">0 м</span><span id="score">0 очков</span></div>
+ <div class="top"><div id="stageName">ПОДГОТОВКА К ЗАБЕГУ</div><div id="stageDesc">Добеги до сцены SLAY AWARDS и получи статуэтку.</div></div>
+ <div class="stats"><span id="distance">0 м</span><span id="score">0 очков</span></div>
  <div id="progress"><div id="bar"></div></div>
  <canvas id="game" width="720" height="420" aria-label="Игровое поле"></canvas>
- <div id="hint">Нажимай на игровое поле или кнопку, чтобы прыгать.</div>
+ <div id="hint">Нажимай на экран или кнопку, чтобы прыгать.</div>
 </div>
-<div class="controls"><button id="jump">↑ ПРЫГНУТЬ</button><div class="small">Касайся поля или нажимай кнопку. Перепрыгивай кристаллы, прожекторы и кабели.</div></div>
+<div class="controls"><button id="jump">↑ ПРЫГНУТЬ</button><div class="small">Прыгай через кристаллы. Иногда они идут группами по 2–3. Скорость постепенно увеличивается.</div></div>
 </div>
 <div id="overlay"><div class="modal" id="startModal">
-<h1>SLAY RUN</h1><p>Введи игровой никнейм и выбери, кем будешь сегодня — SLAY KING или SLAY QUEEN. Тебя ждут четыре локации и длинный забег к главной сцене.</p>
-<input id="nickname" maxlength="18" placeholder="Твой никнейм" value="Игрок"><div class="choice"><button id="king">👑 SLAY KING</button><button id="queen">💎 SLAY QUEEN</button></div>
-<p class="small">У тебя 3 жизни. На каждой локации препятствия становятся быстрее и сложнее.</p>
-</div><div class="modal hidden" id="endModal"><h1 id="endTitle">ЗАБЕГ ОКОНЧЕН</h1><div id="awardScene" class="ceremony hidden"><div class="awardLabel">SLAY AWARDS — ИГРОК ГОДА</div><div class="host"><div class="hair"></div><div class="head"></div><div class="body"></div><div class="shirt">SLAY</div></div><div class="trophy">🏆</div><div class="playerGift">👑</div></div><p id="endText"></p><button id="again">ИГРАТЬ ЕЩЁ</button><button class="secondary" id="share" style="margin-top:10px">ПОДЕЛИТЬСЯ РЕЗУЛЬТАТОМ</button></div></div>
+<h1>SLAY RUN</h1><p>Выбери персонажа и доберись через четыре локации до сцены SLAY AWARDS.</p>
+<input id="nickname" maxlength="18" placeholder="Твой никнейм" value="Игрок">
+<div class="choice"><button id="king">👑 SLAY KING</button><button id="queen">💎 SLAY QUEEN</button></div>
+<p class="small">У тебя 3 жизни. Прыжок невысокий — рассчитывай момент. На каждой локации становится быстрее.</p>
+</div>
+<div class="modal hidden" id="endModal">
+<h1 id="endTitle">ТЫ ДОБРАЛСЯ ДО СЦЕНЫ!</h1>
+<div id="awardScene" class="ceremony hidden"><div class="awardLabel">SLAY AWARDS — ИГРОК ГОДА</div><div class="host"><div class="hair"></div><div class="head"></div><div class="body"></div><div class="shirt">SLAY</div></div><div class="trophy">🏆</div><div class="playerGift">👑</div></div>
+<p id="endText"></p><button id="again">ИГРАТЬ ЕЩЁ</button><button class="secondary" id="share">ПОДЕЛИТЬСЯ РЕЗУЛЬТАТОМ</button>
+</div></div>
 <script>
 const c=document.getElementById('game'),ctx=c.getContext('2d');
+const W=720,H=420,GROUND=316;
+const stadium=new Image();stadium.src='assets/stadium.webp';
 const stages=[
- {name:'1. СТАДИОН КРАСНОДАР',desc:'Огромный стадион, трибуны заполнены зрителями. Добеги от входа к зоне SLAY AWARDS.',sky:'#24133c',ground:'#130d1d',accent:'#c18aff',length:1150,types:['crystal','cone']},
- {name:'2. КРАСНАЯ ДОРОЖКА SLAY',desc:'Фотовспышки, ограждения и всполохи света. Не зацепи кристаллы у дорожки.',sky:'#3b102c',ground:'#1b0b1c',accent:'#ff70b7',length:1450,types:['crystal','flash','cone']},
- {name:'3. КОРИДОР К СЦЕНЕ',desc:'За кулисами темно: кабели на полу, стойки света и ящики с оборудованием.',sky:'#151525',ground:'#0b0b14',accent:'#9e8cff',length:1650,types:['cable','case','crystal']},
- {name:'4. ГЛАВНАЯ СЦЕНА SLAY',desc:'Последний рывок! Прожекторы, сценические конструкции и финальные препятствия — доберись до статуэтки.',sky:'#271044',ground:'#10091b',accent:'#e5b4ff',length:1850,types:['crystal','light','cable','case']}
+ {name:'1. СТАДИОН КРАСНОДАР',desc:'Огромный стадион, трибуны заполнены зрителями. Добеги от входа к зоне SLAY AWARDS.',length:1900,theme:'stadium'},
+ {name:'2. КРАСНАЯ ДОРОЖКА SLAY',desc:'Фотовспышки, бархатные ограждения и вспышки камер. Пройди по красной дорожке.',length:2100,theme:'carpet'},
+ {name:'3. КОРИДОР К СЦЕНЕ',desc:'Закулисье: технические коридоры, кейсы, кабели и световое оборудование.',length:2300,theme:'backstage'},
+ {name:'4. ГЛАВНАЯ СЦЕНА SLAY',desc:'Финальный участок под прожекторами. Доберись до центра сцены и забери награду.',length:2500,theme:'stage'}
 ];
-let stage=0,dist=0,score=0,lives=3,playing=false,playerY=0,vy=0,obstacles=[],spawn=0,speed=2.6,runner='KING',last=0,stageDist=0,frame=0,playerNick='Игрок';
+let stage=0,dist=0,score=0,lives=3,playing=false,paused=false,playerY=0,vy=0,obstacles=[],spawn=100,speed=3.0,runner='KING',last=0,stageDist=0,frame=0,nick='Игрок',invuln=0;
 const $=id=>document.getElementById(id);
-function reset(){playerNick=($('nickname').value||'Игрок').trim().replace(/[<>]/g,'').slice(0,18)||'Игрок';stage=0;dist=0;score=0;lives=3;stageDist=0;speed=2.6;obstacles=[];spawn=100;playerY=0;vy=0;frame=0;last=0;playing=true;$('awardScene').classList.add('hidden');$('overlay').classList.add('hidden');$('hint').textContent='Нажимай на экран, чтобы перепрыгивать препятствия.';updateUI();requestAnimationFrame(loop)}
-function updateUI(){ $('stageName').textContent=stages[stage].name; $('stageDesc').textContent=stages[stage].desc; $('distance').textContent=Math.floor(dist)+' м'; $('score').textContent=score+' очков'; $('hearts').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('bar').style.width=(stageDist/stages[stage].length*100)+'%';}
-function jump(){if(!playing)return;if(playerY===0){vy=-10.2}}
-$('jump').onclick=jump;c.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+function reset(){nick=($('nickname').value||'Игрок').trim().replace(/[<>]/g,'').slice(0,18)||'Игрок';stage=0;dist=0;score=0;lives=3;stageDist=0;speed=3;obstacles=[];spawn=115;playerY=0;vy=0;frame=0;last=0;invuln=0;playing=true;paused=false;$('pause').textContent='Ⅱ';$('awardScene').classList.add('hidden');$('overlay').classList.add('hidden');$('hint').textContent='Нажимай на экран, чтобы перепрыгивать препятствия.';updateUI();requestAnimationFrame(loop)}
+function updateUI(){$('stageName').textContent=stages[stage].name;$('stageDesc').textContent=stages[stage].desc;$('distance').textContent=Math.floor(dist)+' м';$('score').textContent=score+' очков';$('hearts').textContent='❤️'.repeat(lives)+'🖤'.repeat(3-lives);$('bar').style.width=Math.min(100,stageDist/stages[stage].length*100)+'%'}
+function jump(){if(!playing||paused)return;if(playerY<1){vy=-8.3}}
+$('jump').onclick=jump;c.addEventListener('pointerdown',e=>{if(e.target!==$('jump')&&e.target!==$('pause')){e.preventDefault();jump()}});
 $('king').onclick=()=>{runner='KING';reset()};$('queen').onclick=()=>{runner='QUEEN';reset()};
+$('pause').onclick=()=>{if(!playing)return;paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';if(!paused){last=0;requestAnimationFrame(loop)}};
 $('again').onclick=()=>{$('endModal').classList.add('hidden');$('startModal').classList.remove('hidden');$('overlay').classList.remove('hidden')};
-$('share').onclick=()=>{let t=`${playerNick} прошёл SLAY RUN как SLAY ${runner}! Награда: SLAY AWARDS — Игрок года. Результат: ${score} очков. Попробуй тоже!`;if(navigator.share)navigator.share({title:'SLAY RUN',text:t,url:location.href});else if(window.Telegram&&Telegram.WebApp)Telegram.WebApp.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(location.href)+'&text='+encodeURIComponent(t));else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('Результат скопирован!'));};
-function spawnObstacle(){
- let types=stages[stage].types;
- let type=types[Math.floor(Math.random()*types.length)];
- if(type==='crystal'){
-   let count=2+Math.floor(Math.random()*2), gap=34+Math.random()*9;
-   for(let i=0;i<count;i++)obstacles.push({x:750+i*gap,type,w:27,h:35+Math.random()*8,passed:false});
- }else{
-   obstacles.push({x:750,type,w:type==='case'?48:30,h:type==='case'?48:type==='light'?58:42,passed:false});
+$('share').onclick=()=>{let t=`${nick} прошёл SLAY RUN как SLAY ${runner}! Награда: SLAY AWARDS — Игрок года. Результат: ${score} очков.`;let url=location.href;if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(t))}else if(navigator.share){navigator.share({title:'SLAY RUN',text:t,url})}else if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert('Результат скопирован!'))}else{alert(t)}};
+function spawnObstacle(){let count=Math.random()<.58?2+(Math.random()<.38?1:0):1;let x=755;for(let i=0;i<count;i++){let w=25+Math.random()*4,h=23+Math.random()*6;obstacles.push({x:x+i*(47+Math.random()*7),type:'crystal',w,h,hit:false,passed:false})}if(Math.random()<.23){let x2=x+count*52+95;obstacles.push({x:x2,type:Math.random()<.5?'case':'cable',w:Math.random()<.5?38:44,h:Math.random()<.5?30:16,hit:false,passed:false})}}
+function bg(){let s=stages[stage],offset=(frame*speed*.32)%720;
+ if(s.theme==='stadium'&&stadium.complete&&stadium.naturalWidth){ctx.drawImage(stadium,0,0,W,H);ctx.fillStyle='#10051b55';ctx.fillRect(0,0,W,H)}
+ else{
+  let g=ctx.createLinearGradient(0,0,0,H);if(s.theme==='carpet'){g.addColorStop(0,'#2a0a29');g.addColorStop(1,'#130817')}else if(s.theme==='backstage'){g.addColorStop(0,'#202039');g.addColorStop(1,'#090b16')}else{g.addColorStop(0,'#321052');g.addColorStop(1,'#0e0718')}ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(s.theme==='carpet'){ctx.fillStyle='#542044';ctx.fillRect(0,105,W,190);for(let i=0;i<9;i++){let x=(i*100-offset*1.5+900)%900-90;ctx.fillStyle='#24152f';ctx.fillRect(x,120,54,170);ctx.fillStyle='#ffeaff';ctx.fillRect(x+8,137,4,20);ctx.fillRect(x+28,137,4,20);ctx.fillStyle='#ff9bdd';ctx.beginPath();ctx.arc(x+18,125,17,0,7);ctx.fill()}ctx.fillStyle='#8c174c';ctx.fillRect(0,265,W,51);ctx.fillStyle='#ff8fc9';ctx.fillRect(0,265,W,4);for(let i=0;i<8;i++){let x=(i*100-offset*1.1+850)%850-70;ctx.fillStyle='#d9b1d8';ctx.fillRect(x,240,4,55)}}
+  if(s.theme==='backstage'){ctx.fillStyle='#29283f';ctx.fillRect(0,60,W,245);for(let i=0;i<7;i++){let x=(i*125-offset+850)%850-80;ctx.fillStyle='#4b4568';ctx.fillRect(x,85,18,220);ctx.fillStyle='#c8b3ff';ctx.fillRect(x-13,82,44,7);ctx.fillStyle='#111321';ctx.fillRect(x+25,230,54,70);ctx.strokeStyle='#8f78b9';ctx.strokeRect(x+25,230,54,70)}ctx.fillStyle='#e3d6ff';ctx.font='bold 20px Arial';ctx.fillText('BACKSTAGE',25,48);ctx.strokeStyle='#ff72d1';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,298);ctx.bezierCurveTo(150,270,240,320,380,295);ctx.stroke()}
+  if(s.theme==='stage'){ctx.fillStyle='#35175a';ctx.fillRect(0,65,W,245);ctx.fillStyle='#d8a4ff';ctx.font='bold 30px Arial';ctx.textAlign='center';ctx.fillText('SLAY AWARDS',360,125);ctx.textAlign='left';for(let i=0;i<5;i++){let x=(i*170-offset+850)%850-60;ctx.fillStyle='#a95cff55';ctx.beginPath();ctx.moveTo(x,50);ctx.lineTo(x-60,295);ctx.lineTo(x+60,295);ctx.fill();ctx.fillStyle='#fff4ff';ctx.beginPath();ctx.arc(x,60,8,0,7);ctx.fill()}ctx.fillStyle='#57207b';ctx.fillRect(240,250,240,48);ctx.fillStyle='#e8b6ff';ctx.fillRect(240,250,240,4)}
  }
+ // stage labels and ground details
+ ctx.fillStyle='#100817';ctx.fillRect(0,GROUND,W,H-GROUND);ctx.fillStyle=stage===1?'#ff8fc9':'#c78cff';ctx.fillRect(0,GROUND,W,5);ctx.fillStyle='#ffffff20';for(let i=0;i<14;i++){let x=(i*68-frame*speed*1.5)%760;if(x<0)x+=760;ctx.fillRect(x,350,34,3)}
+ if(stage===0){ctx.fillStyle='#ffffffcc';ctx.font='bold 16px Arial';ctx.fillText('SLAY AWARDS',270,72)}
 }
-function drawBackground(){let s=stages[stage];let g=ctx.createLinearGradient(0,0,0,420);g.addColorStop(0,s.sky);g.addColorStop(1,s.ground);ctx.fillStyle=g;ctx.fillRect(0,0,720,420);
- // star / venue lights
- for(let i=0;i<36;i++){let x=(i*97-frame*.25)%760;if(x<0)x+=760;let y=25+(i*53)%220;ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.arc(x,y,2+(i%2),0,Math.PI*2);ctx.fill()}
- if(stage===0){ctx.fillStyle='#34214a';ctx.fillRect(0,120,720,145);for(let i=0;i<18;i++){ctx.fillStyle=i%2?'#56336f':'#43265d';ctx.fillRect(i*42,135,34,120)}ctx.fillStyle='#f6d5ff';ctx.font='bold 22px Arial';ctx.fillText('SLAY AWARDS',250,95);ctx.fillStyle='#ffffff22';for(let i=0;i<8;i++)ctx.fillRect(15+i*90,170,60,4)}
- if(stage===1){ctx.fillStyle='#6b1b46';ctx.fillRect(0,80,720,185);ctx.fillStyle='#ffb4db';ctx.fillRect(0,250,720,12);for(let i=0;i<9;i++){let x=(i*100-frame*.7)%760;ctx.fillStyle='#fff3';ctx.beginPath();ctx.arc(x,100+(i%3)*35,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(x-2,115+(i%3)*35,4,50)}ctx.fillStyle='#ed8fc4';ctx.fillRect(0,265,720,10)}
- if(stage===2){ctx.fillStyle='#27243b';ctx.fillRect(0,70,720,195);for(let i=0;i<6;i++){let x=(i*145-frame*.5)%800;ctx.fillStyle='#4b4568';ctx.fillRect(x,90,10,170);ctx.fillStyle='#b8aaff';ctx.fillRect(x-15,85,40,8)}ctx.fillStyle='#e3d6ff';ctx.font='bold 18px Arial';ctx.fillText('BACKSTAGE',25,55)}
- if(stage===3){ctx.fillStyle='#35175a';ctx.fillRect(0,70,720,195);ctx.fillStyle='#f4d0ff';ctx.font='bold 26px Arial';ctx.fillText('SLAY AWARDS',245,120);for(let i=0;i<5;i++){let x=(i*160-frame*.8)%800;ctx.fillStyle='#d9a8ff';ctx.beginPath();ctx.moveTo(x,70);ctx.lineTo(x-45,265);ctx.lineTo(x+45,265);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,70,9,0,7);ctx.fill()}}
- ctx.fillStyle=s.ground;ctx.fillRect(0,300,720,120);ctx.fillStyle=s.accent;ctx.fillRect(0,300,720,5);ctx.fillStyle='#ffffff12';for(let i=0;i<14;i++){let x=(i*70-frame*1.5)%760;if(x<0)x+=760;ctx.fillRect(x,335,35,3)}
-}
-function drawPlayer(){let y=300-playerY;ctx.save();ctx.translate(115,y);ctx.fillStyle=runner==='KING'?'#d8b7ff':'#ffb3df';ctx.beginPath();ctx.arc(0,-29,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-10,-16,20,28);ctx.fillStyle='#c48cff';ctx.fillRect(-10,8,7,17);ctx.fillRect(3,8,7,17);if(runner==='KING'){ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.moveTo(-10,-42);ctx.lineTo(-7,-54);ctx.lineTo(0,-46);ctx.lineTo(7,-55);ctx.lineTo(11,-42);ctx.fill()}else{ctx.fillStyle='#ff9bd1';ctx.beginPath();ctx.arc(0,-43,7,0,Math.PI*2);ctx.fill()}ctx.restore()}
-function drawObstacle(o){let x=o.x,y=300-o.h;ctx.save();if(o.type==='crystal'){ctx.fillStyle='#bd75ff';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+o.w/2,y-o.h*.55);ctx.lineTo(x+o.w,y);ctx.closePath();ctx.fill()}else if(o.type==='cone'){ctx.fillStyle='#ff6eb5';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+15,y-50);ctx.lineTo(x+30,y);ctx.fill()}else if(o.type==='flash'||o.type==='light'){ctx.fillStyle='#fff2a8';ctx.fillRect(x+10,y-20,8,70);ctx.fillStyle='#fff8';ctx.beginPath();ctx.arc(x+14,y-20,18,0,7);ctx.fill()}else if(o.type==='cable'){ctx.strokeStyle='#ff77d5';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x,300);ctx.quadraticCurveTo(x+15,275,x+35,300);ctx.stroke()}else{ctx.fillStyle='#79668e';ctx.fillRect(x,y, o.w, o.h);ctx.strokeStyle='#d4b8ff';ctx.strokeRect(x,y,o.w,o.h)}ctx.restore()}
-function collide(o){let px=115,py=300-playerY;return px+17>o.x&&px-13<o.x+o.w&&py+25>300-o.h}
-function finish(){playing=false;$('overlay').classList.remove('hidden');$('startModal').classList.add('hidden');$('endModal').classList.remove('hidden');$('endTitle').textContent='ТЫ ДОБРАЛСЯ ДО СЦЕНЫ!';$('awardScene').classList.remove('hidden');$('endText').textContent=`Бустер вручает статуэтку SLAY AWARDS — «Игрок года» игроку ${playerNick}! Поздравляем, SLAY ${runner}! Результат: ${score} очков.`;}
-function gameOver(){playing=false;$('awardScene').classList.add('hidden');$('overlay').classList.remove('hidden');$('startModal').classList.add('hidden');$('endModal').classList.remove('hidden');$('endTitle').textContent='ЗАБЕГ ОКОНЧЕН';$('endText').textContent=`Ты набрал ${score} очков и дошёл до ${stages[stage].name}. Попробуй ещё раз!`;}
-function loop(ts){if(!playing)return;let dt=Math.min((ts-last)/16.67||1,2);last=ts;frame+=dt;stageDist+=speed*dt;dist+=speed*dt;score+=Math.floor(speed*dt/3);speed=Math.min(2.6+dist/900,8.2);
- if(--spawn<=0){spawn=Math.max(42,95-stage*11-Math.floor(speed*2))+Math.random()*25;spawnObstacle()}
- vy+=.78*dt;playerY=Math.max(0,playerY-vy*dt);if(playerY===0)vy=0;
- obstacles.forEach(o=>{o.x-=speed*dt;if(!o.passed&&o.x+o.w<115){o.passed=true;score+=15}if(collide(o)&&!o.hit){o.hit=true;lives--;updateUI();if(lives<=0){gameOver()}}});obstacles=obstacles.filter(o=>o.x>-80&&!o.hit);
- drawBackground();obstacles.forEach(drawObstacle);drawPlayer();
- if(stageDist>=stages[stage].length){if(stage===3){finish();return}stage++;stageDist=0;obstacles=[];spawn=55;speed+=1;updateUI();$('hint').textContent='Локация пройдена! Впереди следующий участок — он сложнее.'}
+function drawPlayer(){let y=GROUND-playerY;ctx.save();ctx.translate(115,y);if(invuln>0&&Math.floor(frame/5)%2===0)ctx.globalAlpha=.35;ctx.fillStyle=runner==='KING'?'#d8b7ff':'#ffb3df';ctx.beginPath();ctx.arc(0,-29,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-9,-16,18,26);ctx.fillStyle='#c48cff';ctx.fillRect(-9,9,7,15);ctx.fillRect(2,9,7,15);if(runner==='KING'){ctx.fillStyle='#ffd76a';ctx.beginPath();ctx.moveTo(-10,-41);ctx.lineTo(-7,-51);ctx.lineTo(0,-45);ctx.lineTo(7,-52);ctx.lineTo(11,-41);ctx.fill()}else{ctx.fillStyle='#ff9bd1';ctx.beginPath();ctx.arc(0,-43,7,0,Math.PI*2);ctx.fill()}ctx.restore()}
+function drawObstacle(o){let x=o.x,y=GROUND;ctx.save();if(o.type==='crystal'){let h=o.h;let gr=ctx.createLinearGradient(x,y-h,x+o.w,y);gr.addColorStop(0,'#f3c5ff');gr.addColorStop(.45,'#bb69ff');gr.addColorStop(1,'#7626cb');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+o.w*.5,y-h);ctx.lineTo(x+o.w,y);ctx.closePath();ctx.fill();ctx.strokeStyle='#f3caff';ctx.lineWidth=2;ctx.stroke()}else if(o.type==='cable'){ctx.strokeStyle='#ff77d5';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+16,y-18,x+o.w,y);ctx.stroke()}else{ctx.fillStyle='#746184';ctx.fillRect(x,y-o.h,o.w,o.h);ctx.strokeStyle='#d4b8ff';ctx.strokeRect(x,y-o.h,o.w,o.h);ctx.fillStyle='#c79aff';ctx.fillRect(x+5,y-o.h+6,o.w-10,4)}ctx.restore()}
+function collision(o){let px=115,playerBottom=GROUND-playerY+18,playerRight=px+11,playerLeft=px-11;let obsTop=GROUND-o.h;return playerRight>o.x+3&&playerLeft<o.x+o.w-3&&playerBottom>obsTop+3}
+function finish(){playing=false;$('overlay').classList.remove('hidden');$('startModal').classList.add('hidden');$('endModal').classList.remove('hidden');$('endTitle').textContent='ТЫ ДОБРАЛСЯ ДО СЦЕНЫ!';$('awardScene').classList.remove('hidden');$('endText').innerHTML=`Бустер вручает статуэтку <b>SLAY AWARDS — Игрок года</b> игроку <span id="resultNick"></span>! Поздравляем, SLAY ${runner}! Результат: ${score} очков.`;$('resultNick').textContent=nick}
+function gameOver(){playing=false;$('awardScene').classList.add('hidden');$('overlay').classList.remove('hidden');$('startModal').classList.add('hidden');$('endModal').classList.remove('hidden');$('endTitle').textContent='ЗАБЕГ ОКОНЧЕН';$('endText').textContent=`Ты набрал ${score} очков и дошёл до локации «${stages[stage].name}». Попробуй ещё раз!`}
+function loop(ts){if(!playing||paused)return;let dt=Math.min((ts-last)/16.67||1,2);last=ts;frame+=dt;stageDist+=speed*dt;dist+=speed*dt;score+=Math.floor(speed*dt/5);speed=Math.min(3+dist/1150,7.1);if(invuln>0)invuln-=dt;
+ if(--spawn<=0){spawn=Math.max(66,132-stage*9-Math.floor(speed*3))+Math.random()*28;spawnObstacle()}
+ vy+=.60*dt;playerY=Math.max(0,playerY-vy*dt);if(playerY===0)vy=0;
+ obstacles.forEach(o=>{o.x-=speed*dt;if(!o.passed&&o.x+o.w<115){o.passed=true;score+=12}if(invuln<=0&&collision(o)&&!o.hit){o.hit=true;lives--;invuln=58;$('hint').textContent='Осторожно! Осталась '+lives+' жизнь.';updateUI();if(lives<=0){gameOver()}}});obstacles=obstacles.filter(o=>o.x>-80&&!o.hit);
+ bg();obstacles.forEach(drawObstacle);drawPlayer();
+ if(stageDist>=stages[stage].length){if(stage===3){finish();return}stage++;stageDist=0;obstacles=[];spawn=95;speed=Math.min(speed+.35,7.1);$('hint').textContent='Локация пройдена! Впереди следующий участок.'}
  updateUI();requestAnimationFrame(loop)}
+// Draw an attractive preview behind the start dialog.
+bg();drawPlayer();
 </script>
 </body></html>
